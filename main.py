@@ -4,7 +4,19 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 import datetime
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
+connection_string = os.getenv("CONNECTION_STRING")
+
+#temporal
+print("CONNECTION_STRING:")
+print(connection_string)
+
+
+def get_conn():
+    return pyodbc.connect(connection_string)
 
 #modelo dato
 class Task(BaseModel):
@@ -28,31 +40,31 @@ app = FastAPI(
 )
 
 # Configuración SQL Server
-SERVER = "LAPTOP-80C4VU8C\\SQLEXPRESS"
-DATABASE = "Python"
-USERNAME = "sa"
-PASSWORD = "18040203"
+#SERVER = "LAPTOP-80C4VU8C\\SQLEXPRESS"
+#DATABASE = "Python"
+#USERNAME = "sa"
+#PASSWORD = "18040203"
 
 # Nombre de la tabla
-TABLE_NAME = "task"
+#TABLE_NAME = "task"
 
 
-def get_connection():
-    try:
-        conn = pyodbc.connect(
-            f"DRIVER={{ODBC Driver 17 for SQL Server}};"
-            f"SERVER={SERVER};"
-            f"DATABASE={DATABASE};"
-            f"UID={USERNAME};"
-            f"PWD={PASSWORD};"
-        )
-        return conn
+#def get_connection():
+#    try:
+#        conn = pyodbc.connect(
+#            f"DRIVER={{ODBC Driver 17 for SQL Server}};"
+#            f"SERVER={SERVER};"
+#            f"DATABASE={DATABASE};"
+#            f"UID={USERNAME};"
+#            f"PWD={PASSWORD};"
+#        )
+#        return conn
 
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error conectando a SQL Server: {str(e)}"
-        )
+#    except Exception as e:
+#        raise HTTPException(
+#            status_code=500,
+#            detail=f"Error conectando a SQL Server: {str(e)}"
+#        )
 
 
 @app.get("/")
@@ -64,12 +76,12 @@ def home():
 def obtener_registros():
 
     try:
-        conn = get_connection()
+        conn = get_conn()
         cursor = conn.cursor()
 
         query = f"""
         SELECT TOP 100 *
-        FROM {TABLE_NAME}
+        FROM task
         """
 
         cursor.execute(query)
@@ -99,7 +111,7 @@ def obtener_registros():
 def update_task(task_id: int, task: TaskUpdate):
 
     try:
-        conn = get_connection()
+        conn = get_conn()
         cursor = conn.cursor()
 
         query = """
